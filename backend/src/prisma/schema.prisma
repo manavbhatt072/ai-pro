@@ -1,0 +1,274 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Enums
+enum UserRole {
+  ADMIN
+  USER
+  MODERATOR
+}
+
+enum ChatType {
+  PRIVATE
+  GROUP
+  PUBLIC
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  FILE
+  SYSTEM
+  PERSONA_MESSAGE
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  CANCELLED
+}
+
+enum LearningSignalType {
+  FEEDBACK
+  INTERACTION
+  USAGE_PATTERN
+  ERROR
+}
+
+enum AccessLevel {
+  PUBLIC
+  PRIVATE
+  RESTRICTED
+}
+
+// User model
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  username    String   @unique
+  firstName   String?
+  lastName    String?
+  avatarUrl   String?
+  role        UserRole @default(USER)
+  isActive    Boolean  @default(true)
+  isDeleted   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  lastLoginAt DateTime?
+
+  // Preferences stored as JSON
+  preferences Json?
+
+  // Relationships
+  chatMembers       ChatMember[]
+  messages          Message[]
+  memories          Memory[]
+  feedbacks         Feedback[]
+  learningSignals   LearningSignal[]
+  createdChats      Chat[]           @relation("ChatCreator")
+  receivedInvites   InviteLink[]     @relation("InviteRecipient")
+  createdInviteLinks InviteLink[]    @relation("InviteCreator")
+
+  @@map("users")
+}
+
+// Chat model
+model Chat {
+  id          String    @id @default(cuid())
+  name        String?
+  description String?
+  type        ChatType  @default(PRIVATE)
+  isActive    Boolean   @default(true)
+  isDeleted   Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  createdById String
+
+  // Context and settings stored as JSON
+  context     Json?
+  settings    Json?
+
+  // Relationships
+  creator        User          @relation("ChatCreator", fields: [createdById], references: [id])
+  chatMembers    ChatMember[]
+  messages       Message[]
+  inviteLinks    InviteLink[]
+
+  @@map("chats")
+}
+
+// ChatMember model
+model ChatMember {
+  id        String      @id @default(cuid())
+  userId    String
+  chatId    String
+  role      AccessLevel @default(PRIVATE)
+  isActive  Boolean     @default(true)
+  joinedAt  DateTime    @default(now())
+  leftAt    DateTime?
+
+  // Member-specific permissions and settings
+  permissions Json?
+  metadata    Json?
+
+  // Relationships
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chat Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, chatId])
+  @@map("chat_members")
+}
+
+// Message model
+model Message {
+  id         String      @id @default(cuid())
+  content    String
+  type       MessageType @default(TEXT)
+  userId     String
+  chatId     String?
+  personaId  String?
+  isDeleted  Boolean     @default(false)
+  isEdited   Boolean     @default(false)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  editedAt   DateTime?
+
+  // Additional message metadata
+  metadata   Json?
+  reactions  Json?
+
+  // Relationships
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chat    Chat?    @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  persona Persona? @relation(fields: [personaId], references: [id])
+
+  @@map("messages")
+}
+
+// Persona model
+model Persona {
+  id          String     @id @default(cuid())
+  name        String
+  description String?
+  systemPrompt String?
+  avatarUrl   String?
+  isActive    Boolean    @default(true)
+  isDefault   Boolean    @default(false)
+  accessLevel AccessLevel @default(PRIVATE)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  // Personality and configuration stored as JSON
+  personality Json?
+  context     Json?
+  config      Json?
+
+  // Relationships
+  messages       Message[]
+  memories       Memory[]
+  learningSignals LearningSignal[]
+
+  @@map("personas")
+}
+
+// Memory model
+model Memory {
+  id         String   @id @default(cuid())
+  content    String
+  type       String   // e.g., "conversation", "preference", "fact"
+  userId     String?
+  personaId  String?
+  isActive   Boolean  @default(true)
+  isDeleted  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  // Memory metadata and context
+  metadata   Json?
+  context    Json?
+
+  // Relationships
+  user    User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  persona Persona? @relation(fields: [personaId], references: [id], onDelete: Cascade)
+
+  @@map("memories")
+}
+
+// InviteLink model
+model InviteLink {
+  id          String       @id @default(cuid())
+  code        String       @unique
+  chatId      String?
+  createdById String
+  recipientId String?
+  status      InviteStatus @default(PENDING)
+  expiresAt   DateTime?
+  usedAt      DateTime?
+  createdAt   DateTime     @default(now())
+
+  // Invite metadata
+  metadata    Json?
+  message     String?
+
+  // Relationships
+  chat      Chat?       @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  creator   User        @relation("InviteCreator", fields: [createdById], references: [id])
+  recipient User?       @relation("InviteRecipient", fields: [recipientId], references: [id])
+
+  @@map("invite_links")
+}
+
+// Feedback model
+model Feedback {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String   // e.g., "positive", "negative", "feature_request", "bug_report"
+  category  String?  // e.g., "chat", "persona", "ui", "performance"
+  rating    Int?     // 1-5 rating
+  title     String?
+  content   String
+  isResolved Boolean @default(false)
+  isDeleted  Boolean @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  // Additional feedback metadata
+  metadata  Json?
+  context   Json?
+
+  // Relationships
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("feedback")
+}
+
+// LearningSignal model
+model LearningSignal {
+  id          String              @id @default(cuid())
+  userId      String?
+  personaId   String?
+  type        LearningSignalType
+  value       Float?              // Numeric value for analysis
+  content     String?             // Text content for analysis
+  isProcessed Boolean             @default(false)
+  createdAt   DateTime            @default(now())
+
+  // Signal metadata and context
+  metadata    Json?
+  context     Json?
+
+  // Relationships
+  user    User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  persona Persona? @relation(fields: [personaId], references: [id], onDelete: Cascade)
+
+  @@map("learning_signals")
+}
