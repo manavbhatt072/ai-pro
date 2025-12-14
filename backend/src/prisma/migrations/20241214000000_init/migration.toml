@@ -1,0 +1,35 @@
+[modelVersion]
+"0.1.0"
+
+[芷nOperations]
+version = "20241214000000"
+displayName = "Init"
+'''
+
+[[芷nOperations]]
+createModel = {
+  name = "User"
+  map = "users"
+  fields = [
+    { name = "id", type = "String", args = [{map = "id"}]},
+    { name = "email", type = "String", args = [{map = "email"}]},
+    { name = "username", type = "String", args = [{map = "username"}]},
+    { name = "firstName", type = "String", args = [{map = "firstName"}]},
+    { name = "lastName", type = "String", args = [{map = "lastName"}]},
+    { name = "avatarUrl", type = "String", args = [{map = "avatarUrl"}]},
+    { name = "role", type = "UserRole", args = [{map = "role", default = "USER"}]},
+    { name = "isActive", type = "Boolean", args = [{map = "isActive", default = true}]},
+    { name = "isDeleted", type = "Boolean", args = [{map = "isDeleted", default = false}]},
+    { name = "createdAt", type = "DateTime", args = [{map = "createdAt", default = "now()"}]},
+    { name = "updatedAt", type = "DateTime", args = [{map = "updatedAt"}]},
+    { name = "lastLoginAt", type = "DateTime", args = [{map = "lastLoginAt"}]},
+    { name = "preferences", type = "Json", args = [{map = "preferences"}]}
+  ]
+  indexes = [
+    { name = "users_email_key", map = "users_email_key", unique = true, fields = ["email"] },
+    { name = "users_username_key", map = "users_username_key", unique = true, fields = ["username"] }
+  ]
+}
+
+# ... additional models would be listed here
+'''
