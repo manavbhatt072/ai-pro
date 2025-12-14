@@ -12,8 +12,6 @@ export const initSocket = (server: HttpServer): SocketIOServer => {
 
   io.on("connection", (socket) => {
     socket.emit("ready", { ok: true });
-
-    socket.on("disconnect", () => {});
   });
 
   return io;

@@ -16,7 +16,7 @@ export default [
     languageOptions: {
       parser: tsParser,
       ecmaVersion: "latest",
-      sourceType: "commonjs",
+      sourceType: "module",
       parserOptions: {
         project: ["./tsconfig.json"],
         tsconfigRootDir: __dirname,
