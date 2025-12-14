@@ -2,11 +2,16 @@
   "name": "nextjs",
   "version": "0.1.0",
   "private": true,
+  "workspaces": ["backend"],
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "dev:backend": "npm --workspace backend run dev",
+    "build:backend": "npm --workspace backend run build",
+    "start:backend": "npm --workspace backend run start",
+    "lint:backend": "npm --workspace backend run lint"
   },
   "dependencies": {
     "next": "16.0.7",
