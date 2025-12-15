@@ -21,10 +21,12 @@ export { PromptTemplateManager } from './prompt-templates';
 export { PersonaEngine } from './persona-engine';
 export { GoogleADKWrapper } from './google-adk-wrapper';
 export { RAGHooks } from './rag-hooks';
-export { AIService, AIServiceConfig } from './ai-service';
+export { AIService } from './ai-service';
+export type { AIServiceConfig } from './ai-service';
 
 // Convenience re-exports for common use cases
-import { AIService, AIServiceConfig } from './ai-service';
+import { AIService } from './ai-service';
+import type { AIServiceConfig } from './ai-service';
 import { PersonaDefinition } from './types';
 
 /**
@@ -72,7 +74,7 @@ export async function quickAI(
     personaId,
     format: {
       responseType: type,
-      verbosity: 'standard',
+      verbosity: 'standard' as const,
       includeMetadata: true,
       includeConfidence: false
     },

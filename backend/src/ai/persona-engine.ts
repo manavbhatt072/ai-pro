@@ -35,6 +35,7 @@ export class PersonaEngine {
         return {
           success: false,
           error: {
+            name: 'AIServiceError',
             code: 'PERSONA_DUPLICATE_ID',
             message: `Persona with ID '${persona.id}' already exists`,
             retryable: false
@@ -70,6 +71,7 @@ export class PersonaEngine {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'PERSONA_REGISTRATION_ERROR',
           message: `Failed to register persona: ${error instanceof Error ? error.message : 'Unknown error'}`,
           retryable: false
@@ -90,6 +92,7 @@ export class PersonaEngine {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'PERSONA_NOT_FOUND',
           message: `Persona with ID '${id}' not found`,
           retryable: false
@@ -159,6 +162,7 @@ export class PersonaEngine {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'NO_PERSONAS_AVAILABLE',
           message: 'No personas available for selection',
           retryable: false
@@ -180,6 +184,7 @@ export class PersonaEngine {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'NO_SUITABLE_PERSONA',
           message: 'No suitable persona found for the given criteria',
           retryable: false
@@ -208,6 +213,7 @@ export class PersonaEngine {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'PERSONA_NOT_FOUND',
           message: `Persona with ID '${persona.id}' not found for update`,
           retryable: false
@@ -248,6 +254,7 @@ export class PersonaEngine {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'PERSONA_NOT_FOUND',
           message: `Persona with ID '${id}' not found for deletion`,
           retryable: false
@@ -276,7 +283,15 @@ export class PersonaEngine {
   generateSystemPrompt(personaId: string, additionalContext?: string): AIResult<string> {
     const personaResult = this.getPersona(personaId);
     if (!personaResult.success) {
-      return personaResult;
+      return {
+        success: false,
+        error: personaResult.error,
+        metrics: {
+          processingTime: 1,
+          startedAt: new Date(),
+          completedAt: new Date()
+        }
+      };
     }
 
     const persona = personaResult.data!;
@@ -324,6 +339,7 @@ export class PersonaEngine {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'PERSONA_VALIDATION_ERROR',
           message: 'Persona must have id, name, and description fields',
           retryable: false
@@ -337,6 +353,7 @@ export class PersonaEngine {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'PERSONA_VALIDATION_ERROR',
           message: 'Invalid communication tone. Must be professional, casual, friendly, or technical',
           retryable: false
@@ -348,6 +365,7 @@ export class PersonaEngine {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'PERSONA_VALIDATION_ERROR',
           message: 'Invalid verbosity. Must be concise, detailed, or comprehensive',
           retryable: false
@@ -359,6 +377,7 @@ export class PersonaEngine {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'PERSONA_VALIDATION_ERROR',
           message: 'Invalid format. Must be markdown, plain, or structured',
           retryable: false
@@ -508,7 +527,7 @@ export class PersonaEngine {
         expertise: ['customer service', 'problem solving', 'troubleshooting', 'communication', 'product knowledge'],
         communicationStyle: {
           tone: 'friendly',
-          verbosity: 'standard',
+          verbosity: 'detailed',
           format: 'plain'
         },
         parameters: {

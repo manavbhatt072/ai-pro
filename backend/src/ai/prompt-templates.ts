@@ -36,6 +36,7 @@ export class PromptTemplateManager {
         return {
           success: false,
           error: {
+            name: 'AIServiceError',
             code: 'TEMPLATE_DUPLICATE_ID',
             message: `Template with ID '${template.id}' already exists`,
             retryable: false
@@ -59,6 +60,7 @@ export class PromptTemplateManager {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'TEMPLATE_REGISTRATION_ERROR',
           message: `Failed to register template: ${error instanceof Error ? error.message : 'Unknown error'}`,
           retryable: false
@@ -79,6 +81,7 @@ export class PromptTemplateManager {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'TEMPLATE_NOT_FOUND',
           message: `Template with ID '${id}' not found`,
           retryable: false
@@ -106,7 +109,15 @@ export class PromptTemplateManager {
   renderTemplate(templateId: string, variables: Record<string, unknown>): AIResult<string> {
     const templateResult = this.getTemplate(templateId);
     if (!templateResult.success) {
-      return templateResult;
+      return {
+        success: false,
+        error: templateResult.error,
+        metrics: {
+          processingTime: 1,
+          startedAt: new Date(),
+          completedAt: new Date()
+        }
+      };
     }
 
     const template = templateResult.data!;
@@ -116,7 +127,15 @@ export class PromptTemplateManager {
       // Validate variables against placeholders
       const validation = this.validateVariables(template, variables);
       if (!validation.success) {
-        return validation;
+        return {
+          success: false,
+          error: validation.error,
+          metrics: {
+            processingTime: 2,
+            startedAt: new Date(),
+            completedAt: new Date()
+          }
+        };
       }
 
       // Perform variable substitution
@@ -142,6 +161,7 @@ export class PromptTemplateManager {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'TEMPLATE_RENDER_ERROR',
           message: `Failed to render template: ${error instanceof Error ? error.message : 'Unknown error'}`,
           retryable: false
@@ -192,6 +212,7 @@ export class PromptTemplateManager {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'TEMPLATE_NOT_FOUND',
           message: `Template with ID '${template.id}' not found for update`,
           retryable: false
@@ -227,6 +248,7 @@ export class PromptTemplateManager {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'TEMPLATE_NOT_FOUND',
           message: `Template with ID '${id}' not found for deletion`,
           retryable: false
@@ -257,6 +279,7 @@ export class PromptTemplateManager {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'TEMPLATE_VALIDATION_ERROR',
           message: 'Template must have id, name, and template fields',
           retryable: false
@@ -276,6 +299,7 @@ export class PromptTemplateManager {
         return {
           success: false,
           error: {
+            name: 'AIServiceError',
             code: 'TEMPLATE_VALIDATION_ERROR',
             message: `Template references undefined placeholder: ${placeholderName}`,
             retryable: false
@@ -308,6 +332,7 @@ export class PromptTemplateManager {
         return {
           success: false,
           error: {
+            name: 'AIServiceError',
             code: 'TEMPLATE_VALIDATION_ERROR',
             message: `Required placeholder '${placeholder.name}' is missing`,
             retryable: false
@@ -322,6 +347,7 @@ export class PromptTemplateManager {
           return {
             success: false,
             error: {
+              name: 'AIServiceError',
               code: 'TEMPLATE_VALIDATION_ERROR',
               message: `Validation failed for placeholder '${placeholder.name}'`,
               retryable: false

@@ -188,6 +188,7 @@ export class GoogleADKWrapper {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'GOOGLE_AI_GENERATION_ERROR',
           message: `Failed to generate text: ${error instanceof Error ? error.message : 'Unknown error'}`,
           service: 'google-ai',
@@ -251,6 +252,7 @@ export class GoogleADKWrapper {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'GOOGLE_AI_STEPS_ERROR',
           message: `Failed to generate steps: ${error instanceof Error ? error.message : 'Unknown error'}`,
           service: 'google-ai',
@@ -314,6 +316,7 @@ export class GoogleADKWrapper {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'GOOGLE_AI_TABLES_ERROR',
           message: `Failed to generate tables: ${error instanceof Error ? error.message : 'Unknown error'}`,
           service: 'google-ai',
@@ -377,6 +380,7 @@ export class GoogleADKWrapper {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'GOOGLE_AI_DIAGRAMS_ERROR',
           message: `Failed to generate diagrams: ${error instanceof Error ? error.message : 'Unknown error'}`,
           service: 'google-ai',

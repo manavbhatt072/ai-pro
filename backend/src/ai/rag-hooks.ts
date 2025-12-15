@@ -254,7 +254,6 @@ export class RAGHooks {
    */
   constructor(config: RAGConfig = { enabled: true }) {
     this.config = {
-      enabled: true,
       vectorDb: {
         connectionString: 'mock://memory',
         collectionName: 'default',
@@ -330,7 +329,7 @@ export class RAGHooks {
       }
 
       // Limit results
-      const maxResults = query.parameters?.maxDocuments || this.config.retrieval!.maxDocuments!;
+      const maxResults = query.parameters?.maxResults || this.config.retrieval!.maxDocuments!;
       filteredChunks = filteredChunks.slice(0, maxResults);
 
       const result: RetrievalResult = {
@@ -376,6 +375,7 @@ export class RAGHooks {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'RAG_RETRIEVAL_ERROR',
           message: `Failed to retrieve documents: ${error instanceof Error ? error.message : 'Unknown error'}`,
           service: 'rag-system',
@@ -403,6 +403,7 @@ export class RAGHooks {
         return {
           success: false,
           error: {
+            name: 'AIServiceError',
             code: 'RAG_DISABLED',
             message: 'RAG is disabled, cannot generate embeddings',
             service: 'rag-system',
@@ -435,6 +436,7 @@ export class RAGHooks {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'RAG_EMBEDDING_ERROR',
           message: `Failed to generate embeddings: ${error instanceof Error ? error.message : 'Unknown error'}`,
           service: 'rag-system',
@@ -462,6 +464,7 @@ export class RAGHooks {
         return {
           success: false,
           error: {
+            name: 'AIServiceError',
             code: 'RAG_DISABLED',
             message: 'RAG is disabled, cannot index documents',
             service: 'rag-system',
@@ -509,6 +512,7 @@ export class RAGHooks {
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'RAG_INDEXING_ERROR',
           message: `Failed to index documents: ${error instanceof Error ? error.message : 'Unknown error'}`,
           service: 'rag-system',
@@ -589,6 +593,7 @@ Please answer the user question using the provided context information. If the c
       return {
         success: false,
         error: {
+          name: 'AIServiceError',
           code: 'RAG_PROMPT_BUILDING_ERROR',
           message: `Failed to build enhanced prompt: ${error instanceof Error ? error.message : 'Unknown error'}`,
           service: 'rag-system',
@@ -735,6 +740,8 @@ Please answer the user question using the provided context information. If the c
    */
   private applyFilters(chunks: DocumentChunk[], filters: RetrievalQuery['filters']): DocumentChunk[] {
     return chunks.filter(chunk => {
+      if (!filters) return true;
+
       // Document type filter
       if (filters.documentTypes && filters.documentTypes.length > 0) {
         if (!chunk.metadata.documentType || !filters.documentTypes.includes(chunk.metadata.documentType)) {
